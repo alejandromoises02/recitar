@@ -8,15 +8,16 @@ import { styles } from "./AgendaRow.styles";
 import { useLang } from "../../../../i18n/lang-context";
 import { ShowLink } from "../controls/ShowLink";
 
-type Props = { show: Show; date: Date; timeKnown: boolean; apiBase: string };
+/** `divided`: a faint line above the row parts it from the one before. */
+type Props = { show: Show; date: Date; timeKnown: boolean; apiBase: string; divided?: boolean };
 
-export const AgendaRow = memo(function AgendaRow({ show, date, timeKnown, apiBase }: Props) {
+export const AgendaRow = memo(function AgendaRow({ show, date, timeKnown, apiBase, divided = false }: Props) {
   const lang = useLang();
   const photo = imageSource(show.imageUrl, apiBase);
   const more = moreDatesLabel(show.dates.length, lang);
   const place = `${show.venue} · ${timeLabel(date, timeKnown, lang)}`;
   return (
-    <View role="listitem">
+    <View role="listitem" style={divided && styles.divided}>
       <ShowLink showId={show.id} label={[show.name, place, more].filter(Boolean).join(". ")} style={styles.row}>
         {photo ? (
           <FittedImage uri={photo} style={styles.thumb} />

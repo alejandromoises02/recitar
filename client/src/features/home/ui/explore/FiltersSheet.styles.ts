@@ -1,12 +1,16 @@
 import { StyleSheet } from "react-native";
 import { colors, fontFamily, radius, scrim, spacing, typography } from "../../../../design/tokens";
-import { CLOSE_SIZE, MIN_TARGET, SHEET_MAX_HEIGHT } from "./explore.constants";
+import { CLOSE_SIZE, MIN_TARGET, SHEET_MAX_HEIGHT, SHEET_MAX_WIDTH } from "./explore.constants";
 
 export const styles = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: scrim },
   dismiss: { flex: 1 },
   sheet: {
     maxHeight: SHEET_MAX_HEIGHT,
+    // Wide screens: a centred sheet instead of one across the whole window.
+    width: "100%",
+    maxWidth: SHEET_MAX_WIDTH,
+    alignSelf: "center",
     gap: spacing.sm,
     padding: spacing.md,
     borderTopLeftRadius: radius.card,

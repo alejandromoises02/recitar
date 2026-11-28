@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { Venue } from "../../../events/domain/venue";
 import type { GroupBy, StripDay, When } from "../../application/explore";
-import { venueChips } from "../../application/venue-filter";
 import { Chip } from "../controls/Chip";
 import { Segmented } from "../controls/Segmented";
 import { useStrings } from "../strings";
@@ -11,9 +10,8 @@ import { ChipRow } from "./ChipRow";
 import { DayStrip } from "./DayStrip";
 import { styles } from "./ExploreFilters.styles";
 import { SearchField } from "./SearchField";
-import { VENUE_CHIPS } from "./explore.constants";
-import { VenuePicker } from "./VenuePicker";
 import type { ExploreFilters as Filters } from "./use-explore-filters";
+import { VenueChips } from "./VenueChips";
 
 type Props = {
   now: Date;
@@ -39,23 +37,10 @@ export function ExploreFilters(props: Props) {
   const { explore } = useStrings();
   const { filters } = props;
   const [calendarOpen, setCalendarOpen] = useState(false);
-  const [venuesOpen, setVenuesOpen] = useState(false);
-  const chips = venueChips(props.venues, filters.venues, VENUE_CHIPS);
   return (
     <View style={styles.panel} accessibilityRole="search">
       <SearchField value={filters.text} onChange={props.onText} />
-      <ChipRow label={explore.venues} role="group">
-        <Chip label={explore.allVenues} selected={filters.venues.length === 0} kind="checkbox" onPress={props.onAllVenues} />
-        {chips.map((venue) => (
-          <Chip key={venue} label={venue} selected={filters.venues.includes(venue)} kind="checkbox" onPress={() => props.onVenue(venue)} />
-        ))}
-        {props.venues.length > VENUE_CHIPS ? (
-          <Chip label={explore.moreVenues(props.venues.length)} selected={false} kind="action" onPress={() => setVenuesOpen(true)} />
-        ) : null}
-      </ChipRow>
-      {venuesOpen ? (
-        <VenuePicker venues={props.venues} selected={filters.venues} onToggle={props.onVenue} onClose={() => setVenuesOpen(false)} />
-      ) : null}
+      <VenueChips venues={props.venues} selected={filters.venues} onVenue={props.onVenue} onAllVenues={props.onAllVenues} />
       <View style={styles.row}>
         <Text style={styles.label}>{explore.when}</Text>
         <ChipRow label={explore.when}>

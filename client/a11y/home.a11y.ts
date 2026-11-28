@@ -80,7 +80,7 @@ test("calendar dialog: no violations, Escape closes and focus returns", async ({
 });
 
 test("phone filter sheet has no violations", async ({ page }, info) => {
-  test.skip(info.project.name !== "phone", "the compact bar exists on phones only");
+  test.skip(info.project.name !== "phone", "the compact bar is checked on phones");
   await page.locator("#cartelera").scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 2000);
   const open = page.getByRole("button", { name: /^Filtros/ });

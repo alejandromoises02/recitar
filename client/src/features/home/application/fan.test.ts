@@ -110,14 +110,29 @@ describe("fanLanding", () => {
 });
 
 describe("tappedStep", () => {
-  // Centre sleeve at x = 200, neighbours every 100 px.
-  it("is 0 on the centre sleeve", () => {
-    expect(tappedStep(230, 200, 100)).toBe(0);
+  // A phone: centre sleeve 220 px wide at x = 200, neighbours every 67 px, each mostly behind the one before.
+  const centre = 200;
+  const spread = 67;
+  const card = 220;
+
+  it("is 0 anywhere on the centre sleeve, edges included", () => {
+    expect(tappedStep(centre + 30, centre, spread, card)).toBe(0);
+    expect(tappedStep(centre + 100, centre, spread, card)).toBe(0);
   });
 
-  it("is how many sleeves left or right of the centre the tap was", () => {
-    expect(tappedStep(290, 200, 100)).toBe(1);
-    expect(tappedStep(20, 200, 100)).toBe(-2);
+  it("is the next sleeve on the strip of it that shows past the centre one, not the sleeve after it", () => {
+    expect(tappedStep(centre + 120, centre, spread, card)).toBe(1);
+    expect(tappedStep(centre + 160, centre, spread, card)).toBe(1);
+    expect(tappedStep(centre - 140, centre, spread, card)).toBe(-1);
+  });
+
+  it("is two sleeves away only on the strip of that sleeve that shows past the next one", () => {
+    expect(tappedStep(centre + 200, centre, spread, card)).toBe(2);
+    expect(tappedStep(centre - 200, centre, spread, card)).toBe(-2);
+  });
+
+  it("is 0 past the last sleeve shown, where there is nothing to pick", () => {
+    expect(tappedStep(centre + 400, centre, spread, card)).toBe(0);
   });
 });
 

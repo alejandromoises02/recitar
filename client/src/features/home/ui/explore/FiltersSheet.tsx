@@ -7,7 +7,7 @@ import { heading } from "../a11y";
 
 type Props = { visible: boolean; onClose: () => void };
 
-/** Phones: every explore filter in a sheet from the bottom, opened from the compact filter bar. */
+/** Every explore filter in a sheet from the bottom, opened from the compact filter bar. */
 export function FiltersSheet({ visible, onClose }: Props) {
   const { explore } = useStrings();
   const insets = useSafeAreaInsets();

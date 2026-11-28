@@ -8,10 +8,9 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.xs,
     paddingVertical: spacing.xs,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.line,
-    backgroundColor: colors.background,
   },
+  // Wide screens: the venue chips sit under the search.
+  wide: { paddingBottom: spacing.xs },
   search: { flex: 1 },
   button: {
     minHeight: MIN_TARGET,

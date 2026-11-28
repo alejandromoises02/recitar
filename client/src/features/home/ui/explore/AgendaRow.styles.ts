@@ -4,6 +4,7 @@ import { mutedSmallText } from "../home.styles";
 import { AGENDA_THUMB } from "./explore.constants";
 
 export const styles = StyleSheet.create({
+  divided: { paddingTop: spacing.xs, borderTopWidth: 1, borderTopColor: colors.divider },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: AGENDA_THUMB + spacing.xs },
   thumb: { width: AGENDA_THUMB, height: AGENDA_THUMB, borderRadius: radius.thumb },
   fallback: { alignItems: "center", justifyContent: "center", backgroundColor: colors.imageFallback },

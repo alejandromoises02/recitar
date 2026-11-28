@@ -80,10 +80,20 @@ export function fanLanding(start: number, position: number, velocityX: number): 
   return base + Math.sign(moved) * distance;
 }
 
-/** Which sleeve a tap at `x` hit, in steps from the centre sleeve at `centreX`. */
-export function tappedStep(x: number, centreX: number, spread: number): number {
+/**
+ * Which sleeve a tap at `x` hit, in steps from the centre sleeve at `centreX`; 0 on the centre sleeve
+ * or past the last one shown. Each sleeve lies under the one before it, so a side sleeve shows only
+ * from its neighbour's outer edge to its own (`card` wide, shrunk as fanPose draws it).
+ */
+export function tappedStep(x: number, centreX: number, spread: number, card: number): number {
   "worklet";
-  return Math.round((x - centreX) / spread);
+  const distance = Math.abs(x - centreX);
+  const shown = Math.floor(fan.visibleSteps);
+  for (let steps = 0; steps <= shown; steps++) {
+    const outerEdge = steps * spread + (card / 2) * fanPose(steps, spread).scale;
+    if (distance <= outerEdge) return steps * Math.sign(x - centreX);
+  }
+  return 0;
 }
 
 /** Whether a tap at (`x`, `y`) fell on the record of `size` centred at (`recordX`, `recordY`): it is round. */

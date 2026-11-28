@@ -14,7 +14,8 @@ export type ListRow = ExploreRow | { kind: "filters"; key: string };
 
 /**
  * `fadeIn`: the row belongs to the group just unfolded. `updating`: it shows the previous filter's results while
- * the new ones load. `onPanelLayout`: measures the filter panel row.
+ * the new ones load. `onPanelLayout`: measures the filter panel row. `stickyTop`: how much of the top the compact
+ * filter bar covers, so each day's date can stay just below it.
  */
 type Props = {
   row: ListRow;
@@ -23,11 +24,12 @@ type Props = {
   fadeIn: boolean;
   updating?: boolean;
   onPanelLayout?: (event: LayoutChangeEvent) => void;
+  stickyTop?: number;
 };
 
 const ENTERING = FadeIn.duration(GROUP_FADE_MS);
 
-export const ExploreRowView = memo(function ExploreRowView({ row, apiBase, itemWidth, fadeIn, updating = false, onPanelLayout }: Props) {
+export const ExploreRowView = memo(function ExploreRowView({ row, apiBase, itemWidth, fadeIn, updating = false, onPanelLayout, stickyTop = 0 }: Props) {
   const entering = fadeIn ? ENTERING : undefined;
   if (row.kind === "filters") return <ExploreFiltersPanel onLayout={onPanelLayout} />;
   if (row.kind === "group")
@@ -47,7 +49,7 @@ export const ExploreRowView = memo(function ExploreRowView({ row, apiBase, itemW
   return (
     <Animated.View entering={entering} style={[styles.blocks, updating && styles.updating]}>
       {row.blocks.map((block) => (
-        <DayBlockView key={block.iso} block={block} apiBase={apiBase} width={itemWidth} />
+        <DayBlockView key={block.iso} block={block} apiBase={apiBase} width={itemWidth} stickyTop={stickyTop} />
       ))}
     </Animated.View>
   );

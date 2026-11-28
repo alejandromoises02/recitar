@@ -18,6 +18,7 @@ export const palette = {
   sleeveEmpty: "#1C1A18",
   badgeInk: "rgba(14, 13, 12, 0.88)",
   fieldLine: "rgba(244, 238, 223, 0.4)",
+  rowDivider: "rgba(244, 238, 223, 0.22)",
 } as const;
 
 /** Semantic roles. Components use these, not the raw palette. */
@@ -43,6 +44,8 @@ export const colors = {
   badge: palette.badgeInk,
   /** Text field outline: 3:1 against the background (WCAG 1.4.11). */
   fieldBorder: palette.fieldLine,
+  /** Between the shows of a day in the phone listing: a step above `line`. */
+  divider: palette.rowDivider,
   /** Keyboard focus ring on web. */
   focus: palette.marqueeYellow,
 } as const;

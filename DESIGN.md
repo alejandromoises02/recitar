@@ -17,6 +17,7 @@ colors:
   sleeve-empty: "#1C1A18"
   badge-ink: "rgba(14, 13, 12, 0.88)"
   field-line: "rgba(244, 238, 223, 0.4)"
+  row-divider: "rgba(244, 238, 223, 0.22)"
 typography:
   logo:
     fontFamily: "Alfa Slab One, serif"
@@ -164,6 +165,7 @@ A warm night palette: one yellow accent over ink and cream, with the fileteado r
 - **Marquee Cream** (#F4EEDF): primary text and the primary button fill. 16.8:1 on Night Ink.
 - **Cream Muted** (cream at 60%): secondary text (venues, metadata, section labels). About 6:1 on Night Ink and 5.8:1 on a flap.
 - **Hairline** (cream at 12%): borders of cards, chips and dividers.
+- **Row Divider** (cream at 22%, 1px): between the shows of a day in the phone listing, a step above Hairline so long lists read row by row.
 - **Field Line** (cream at 40%): the outline of text fields, 3:1 on Night Ink so the field reads as a field (WCAG 1.4.11).
 - **Glass** (white at 4%): resting fill of chips, fields, icon buttons and show cards.
 - **Flap Top / Flap Bottom** (#25221F / #1B1917): the two halves of a split-flap cell.
@@ -264,7 +266,7 @@ Physical objects are nearly square: sleeves 3px, flap cells 4px. Interface surfa
 - The official compact Spotify embed (80px tall, 12px radius) inside the spotlight card, always visible with Spotify's own branding, controlled from the record through Spotify's iFrame API. Never hidden or restyled. Hidden entirely when the show has no Spotify match.
 
 ### Explore ("Toda la cartelera")
-- **Filter panel:** card-smoke panel, Hairline border, 18px radius, 16px padding, sticky on desktop. Rows: search field plus venue select plus type chips; "Cuándo" chips (any date, today, this weekend, this week, this month, date range with two date fields); a strip of the next 14 days (58px tiles, 12px radius, weekday label, day number in Unbounded, yellow dot when a day has shows, yellow fill when selected); "Ver por" segmented control (Mes / Semana / Día) and a yellow underlined "Limpiar filtros" when a filter is active.
+- **Filter panel:** card-smoke panel, Hairline border, 18px radius, 16px padding. Once it scrolls away a compact bar stays on top: search plus a "Filtros" button that opens every filter in a sheet, and on desktop the venue chips too. Rows: search field plus venue select plus type chips; "Cuándo" chips (any date, today, this weekend, this week, this month, date range with two date fields); a strip of the next 14 days (58px tiles, 12px radius, weekday label, day number in Unbounded, yellow dot when a day has shows, yellow fill when selected); "Ver por" segmented control (Mes / Semana / Día) and a yellow underlined "Limpiar filtros" when a filter is active.
 - **Group headings:** Unbounded 500, clamp(18px, 1.5vw, 26px), with a count label; "Hoy", "Mañana" and "esta semana" in yellow.
 - **Show card:** Glass fill, Hairline border, 14px radius; photo 4:3 with a date block (Barlow Condensed: weekday, day in yellow, month) at top left and a yellow "+N fechas" pill at top right; body with the name (Onest 600 16px, two lines max), venue · time, and a type tag. Hover lifts 3px. Without a photo, initials on the warm gradient.
 - **Empty result:** dashed panel with "No hay shows con esos filtros." and a clear-filters button.

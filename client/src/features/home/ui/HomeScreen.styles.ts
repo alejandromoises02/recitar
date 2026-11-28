@@ -19,6 +19,15 @@ export const styles = StyleSheet.create({
   cardRowGap: { height: CARD_GAP },
   headline: { fontFamily: typography.display.fontFamily, color: colors.text, maxWidth: 900 },
   city: { fontFamily: fontFamily.logo, color: colors.accent },
-  compactBar: { position: "absolute", left: 0, right: 0 },
+  // Full width and up to the top edge, so nothing in the list shows beside it or behind the status bar.
+  compactBar: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.line,
+    backgroundColor: colors.background,
+  },
   hero: { flexDirection: "row", gap: spacing.xl, alignItems: "stretch" },
 });

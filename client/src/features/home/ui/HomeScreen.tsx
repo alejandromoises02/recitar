@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import type { LayoutChangeEvent } from "react-native";
 import { Platform, Text, View } from "react-native";
 import { useWindowSize } from "../../../design/hydration";
 import Animated, { Easing, FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
@@ -52,13 +53,16 @@ export function HomeScreen() {
     [cards, explore.groups, columns, explore.collapsed],
   );
 
-  // Phones do not pin the whole panel (it would cover half the screen): a compact bar replaces it.
-  const compactBar = useCompactBar(!cards, insets.top, paddingTop);
+  // The whole panel is never pinned (it would cover much of the screen): once it scrolls away a compact bar takes its place.
+  const compactBar = useCompactBar(insets.top, paddingTop);
   const [sheetOpen, setSheetOpen] = useState(false);
   const openSheet = useCallback(() => setSheetOpen(true), []);
   const closeSheet = useCallback(() => setSheetOpen(false), []);
 
   const { onPanelLayout } = compactBar;
+  const [barHeight, setBarHeight] = useState(0);
+  const onBarLayout = useCallback((event: LayoutChangeEvent) => setBarHeight(event.nativeEvent.layout.height), []);
+  const stickyTop = barHeight;
   const renderItem = useCallback(
     ({ item }: { item: ListRow }) => (
       <ExploreRowView
@@ -68,9 +72,10 @@ export function HomeScreen() {
         fadeIn={item.kind !== "filters" && item.kind !== "group" && item.group === explore.opened}
         updating={explore.updating}
         onPanelLayout={item.kind === "filters" ? onPanelLayout : undefined}
+        stickyTop={stickyTop}
       />
     ),
-    [explore.apiBase, itemWidth, explore.opened, explore.updating, onPanelLayout],
+    [explore.apiBase, itemWidth, explore.opened, explore.updating, onPanelLayout, stickyTop],
   );
 
   const header = (
@@ -118,8 +123,6 @@ export function HomeScreen() {
             renderItem={renderItem}
             ItemSeparatorComponent={cards ? CardRowGap : RowGap}
             ListHeaderComponent={header}
-            // Wide screens pin the filters while the listing scrolls (index 1: the header counts as 0).
-            stickyHeaderIndices={cards ? STICKY_FILTERS : undefined}
             ListFooterComponent={<ExploreFooter />}
             onEndReached={explore.fetchMore}
             onEndReachedThreshold={END_REACHED_THRESHOLD}
@@ -131,9 +134,10 @@ export function HomeScreen() {
             <Animated.View
               entering={FadeIn.duration(motion.duration.fast)}
               exiting={FadeOut.duration(motion.duration.quick)}
-              style={[styles.compactBar, { top: insets.top, paddingHorizontal: gutter }]}
+              style={[styles.compactBar, { paddingTop: insets.top, paddingHorizontal: gutter }]}
+              onLayout={onBarLayout}
             >
-              <CompactFilterBar onOpenFilters={openSheet} />
+              <CompactFilterBar onOpenFilters={openSheet} withVenues={cards} />
             </Animated.View>
           ) : null}
         </View>
@@ -145,7 +149,6 @@ export function HomeScreen() {
 
 const keyOf = (row: ListRow) => row.key;
 const ROW_SHIFT = LinearTransition.duration(ROW_SHIFT_MS).easing(Easing.bezier(...motion.easing.smoothOut));
-const STICKY_FILTERS = [1];
 const FILTERS_ROW: ListRow = { kind: "filters", key: "filters" };
 const RowGap = () => <View style={styles.rowGap} />;
 const CardRowGap = () => <View style={styles.cardRowGap} />;

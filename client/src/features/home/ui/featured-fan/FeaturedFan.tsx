@@ -179,7 +179,7 @@ export function FeaturedFan() {
         scheduleOnRN(toggleSample);
         return;
       }
-      const step = tappedStep(event.x, centreX.get(), spread.get());
+      const step = tappedStep(event.x, centreX.get(), spread.get(), card);
       if (step !== 0) scheduleOnRN(selectStep, step);
     },
   });
