@@ -23,6 +23,8 @@ CANONICAL_NAMES: dict[str, list[str]] = {
     "Niceto Club": ["Niceto Club", "Niceto Bar", "Humboldt | Niceto Club"],
     # Ticketek, which also sells there, writes it "Groove (Palermo)".
     "Palermo Groove": ["Palermo Groove", "Groove (Palermo)"],
+    # Its own site says "C Art Media"; Songkick and Bandsintown write the complex's full name.
+    "C Art Media": ["C Art Media", "C Complejo Art Media"],
 }
 
 # A name that stands for different venues depending on the city: (name, city) -> canonical name.

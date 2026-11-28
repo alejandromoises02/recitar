@@ -39,3 +39,8 @@ def test_vorterix_in_mar_del_plata_is_told_apart_from_the_one_in_the_city(name, 
 @pytest.mark.parametrize("name, city", [("Teatro Vorterix", "Buenos Aires"), ("Vorterix", "Buenos Aires"), ("Vorterix", None)])
 def test_vorterix_elsewhere_is_the_one_in_the_city(name, city):
     assert canonical_venue(name, city) == "Teatro Vorterix"
+
+
+def test_c_art_media_is_one_venue_whatever_the_listing_calls_it():
+    for name in ("C Art Media", "C Complejo Art Media", "c complejo  ART MEDIA"):
+        assert canonical_venue(name) == "C Art Media"
