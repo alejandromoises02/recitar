@@ -22,7 +22,7 @@ export function ShowScreen({ id }: { id: string }) {
   const { width } = useWindowSize();
   const insets = useSafeAreaInsets();
   const query = useShow(id);
-  if (query.data) return <ShowPage show={query.data} apiBase={apiBase} />;
+  if (query.data) return <ShowPage show={query.data} apiBase={apiBase} detailPending={query.isPlaceholderData} />;
 
   const oneColumn = width <= ONE_COLUMN_WIDTH;
   return (

@@ -1,5 +1,7 @@
-import { infiniteQueryOptions, keepPreviousData, queryOptions, useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import type { EventsApi, EventsQuery, ShowsQuery } from "./events-api";
+import type { InfiniteData, QueryClient } from "@tanstack/react-query";
+import { infiniteQueryOptions, keepPreviousData, queryOptions, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { Featured, Show, ShowDetail } from "../domain/show";
+import type { EventsApi, EventsQuery, ShowsPage, ShowsQuery } from "./events-api";
 import { eventsApi } from "./events-api";
 import { VISIBLE_CATEGORY } from "../application/visible-category";
 
@@ -67,9 +69,40 @@ export function venueShowsQueryOptions(api: EventsApi, venue: string) {
   });
 }
 
-/** One show for its page; null when it does not exist. */
-export function showQueryOptions(api: EventsApi, id: string) {
-  return queryOptions({ queryKey: eventKeys.show(id), queryFn: () => api.getShow(id) });
+type CachedShows = InfiniteData<ShowsPage> | Featured | Show[] | ShowDetail | null | undefined;
+
+function showsIn(data: CachedShows): Show[] {
+  if (!data) return [];
+  if (Array.isArray(data)) return data;
+  if ("pages" in data) return data.pages.flatMap((page) => page.items);
+  if ("kind" in data) return data.items;
+  return [];
+}
+
+/** The show as a list already loaded it (a listing page, the featured fan, a venue row), so its page
+ * can be drawn at once; the list has everything but the venue's location. */
+export function cachedShow(client: QueryClient, id: string): ShowDetail | undefined {
+  const cached = [...client.getQueriesData<CachedShows>({ queryKey: ["shows"] }), ...client.getQueriesData<CachedShows>({ queryKey: eventKeys.featured })];
+  for (const [, data] of cached) {
+    const show = showsIn(data).find((item) => item.id === id);
+    if (show) return { ...show, venueLocation: null };
+  }
+  return undefined;
+}
+
+/** One show for its page; null when it does not exist. With `client`, the page shows the cached
+ * show while its detail loads. */
+export function showQueryOptions(api: EventsApi, id: string, client?: QueryClient) {
+  return queryOptions({
+    queryKey: eventKeys.show(id),
+    queryFn: () => api.getShow(id),
+    placeholderData: client ? () => cachedShow(client, id) : undefined,
+  });
+}
+
+/** Starts loading a show's page before it opens (on press-in or hover), so the page waits less. */
+export function prefetchShow(client: QueryClient, id: string) {
+  void client.prefetchQuery(showQueryOptions(eventsApi(), id));
 }
 
 export function featuredQueryOptions(api: EventsApi) {
@@ -82,5 +115,8 @@ export const useVenues = () => useQuery(venuesQueryOptions(eventsApi()));
 export const useShows = (filters: ShowFilters = {}, options: { keepPrevious?: boolean } = {}) =>
   useInfiniteQuery(showsQueryOptions(eventsApi(), filters, options));
 export const useFeatured = () => useQuery(featuredQueryOptions(eventsApi()));
-export const useShow = (id: string) => useQuery(showQueryOptions(eventsApi(), id));
+export const useShow = (id: string) => {
+  const client = useQueryClient();
+  return useQuery(showQueryOptions(eventsApi(), id, client));
+};
 export const useVenueShows = (venue: string) => useQuery(venueShowsQueryOptions(eventsApi(), venue));

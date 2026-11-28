@@ -164,3 +164,15 @@ export function mapEmbedPage(url: string): string {
     "</body></html>"
   );
 }
+
+/** Up to this many characters a show's name keeps its full size. */
+const FULL_SIZE_NAME_LENGTH = 24;
+/** A long name never shrinks below this share of its full size. */
+const MIN_NAME_SCALE = 0.55;
+
+/** How much a show's name shrinks for its length: a long name takes about as many lines as a short one. */
+export function nameScale(name: string): number {
+  const length = name.trim().length;
+  if (length <= FULL_SIZE_NAME_LENGTH) return 1;
+  return Math.max(MIN_NAME_SCALE, FULL_SIZE_NAME_LENGTH / length);
+}

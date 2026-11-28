@@ -4,7 +4,7 @@ import type { Event } from "../domain/event";
 import type { Show } from "../domain/show";
 import type { EventsApi, EventsPage, EventsQuery, FeaturedQuery, ShowsPage, ShowsQuery, VenuesQuery } from "./events-api";
 import { VISIBLE_CATEGORY } from "../application/visible-category";
-import { eventQueryOptions, eventsQueryOptions, featuredQueryOptions, showQueryOptions, showsQueryOptions, venueShowsQueryOptions, venuesQueryOptions } from "./events-queries";
+import { cachedShow, eventQueryOptions, eventsQueryOptions, featuredQueryOptions, showQueryOptions, showsQueryOptions, venueShowsQueryOptions, venuesQueryOptions } from "./events-queries";
 
 const event = (id: string) => ({ id }) as Event;
 const show = (id: string) => ({ id }) as Show;
@@ -143,6 +143,35 @@ describe("showQueryOptions", () => {
     expect((await client.fetchQuery(showQueryOptions(api, "known")))?.id).toBe("known");
     expect(await client.fetchQuery(showQueryOptions(api, "missing"))).toBeNull();
     expect(showQueryOptions(api, "known").queryKey).not.toEqual(eventQueryOptions(api, "known").queryKey);
+  });
+});
+
+describe("cachedShow", () => {
+  it("finds a show a listing page, the featured fan or a venue row already loaded, without its venue location", () => {
+    const { api } = fakeApi([]);
+    const client = new QueryClient();
+    client.setQueryData(showsQueryOptions(api, { q: "rock" }).queryKey, { pages: [{ items: [show("listed")], nextCursor: null }], pageParams: [undefined] });
+    client.setQueryData(featuredQueryOptions(api).queryKey, { kind: "picked", items: [show("featured")] });
+    client.setQueryData(venueShowsQueryOptions(api, "Niceto Club").queryKey, [show("at-venue")]);
+    expect(cachedShow(client, "listed")).toEqual({ id: "listed", venueLocation: null });
+    expect(cachedShow(client, "featured")).toEqual({ id: "featured", venueLocation: null });
+    expect(cachedShow(client, "at-venue")).toEqual({ id: "at-venue", venueLocation: null });
+  });
+
+  it("finds nothing for a show no list has loaded, as when the page is opened from a shared link", () => {
+    const { api } = fakeApi([]);
+    const client = new QueryClient();
+    client.setQueryData(featuredQueryOptions(api).queryKey, { kind: "picked", items: [show("other")] });
+    expect(cachedShow(client, "missing")).toBeUndefined();
+  });
+
+  it("draws the show page from the cached show while its detail loads, then shows the detail", async () => {
+    const { api } = fakeApi([]);
+    const client = new QueryClient();
+    client.setQueryData(featuredQueryOptions(api).queryKey, { kind: "picked", items: [show("known")] });
+    const options = showQueryOptions(api, "known", client);
+    expect(typeof options.placeholderData === "function" ? options.placeholderData(undefined, undefined) : options.placeholderData).toEqual({ id: "known", venueLocation: null });
+    expect(await client.fetchQuery(options)).toEqual({ id: "known", venueLocation: null, spotifyArtistId: null });
   });
 });
 

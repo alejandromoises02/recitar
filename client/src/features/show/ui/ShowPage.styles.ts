@@ -3,9 +3,10 @@ import { colors, fontFamily, spacing, typography } from "../../../design/tokens"
 import { NAME_MAX_SIZE, NAME_MIN_SIZE, PAGE_MAX_WIDTH, TINT_HEIGHT } from "./show.constants";
 import { sectionTitle } from "./show.styles";
 
-/** The name scales with the screen and shrinks on phones so a long single word still fits. */
-export const nameSizing = (width: number) => {
-  const size = Math.round(Math.min(NAME_MAX_SIZE, Math.max(NAME_MIN_SIZE, width * 0.05)));
+/** The name scales with the screen and shrinks on phones so a long single word still fits; a long
+ * name also shrinks for its length (`scale`), never below the phone size. */
+export const nameSizing = (width: number, scale = 1) => {
+  const size = Math.round(Math.max(NAME_MIN_SIZE, Math.min(NAME_MAX_SIZE, width * 0.05) * scale));
   return { fontSize: size, lineHeight: size * 1.02, letterSpacing: typography.display.letterSpacing * size };
 };
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Show, ShowDateTickets } from "../../events/domain/show";
-import { buttonWhen, dateMode, dateTile, dateTargets, hasVenueToExplore, isWideBanner, mapEmbedPage, mapEmbedUrl, moreAtVenue, spotifyArtistUri, spotifyEmbedUrl, spotifySamplePage, ticketPlan, updatedAgo, venueMapQuery } from "./show-page";
+import { buttonWhen, dateMode, dateTile, dateTargets, hasVenueToExplore, isWideBanner, mapEmbedPage, mapEmbedUrl, moreAtVenue, nameScale, spotifyArtistUri, spotifyEmbedUrl, spotifySamplePage, ticketPlan, updatedAgo, venueMapQuery } from "./show-page";
 
 // Saturday 14 November 2026, noon in Buenos Aires.
 const NOW = new Date("2026-11-14T15:00:00Z");
@@ -229,5 +229,24 @@ describe("spotifySamplePage", () => {
   it("keeps an unexpected URI a plain string, never code", () => {
     const page = spotifySamplePage('x"</script><script>alert(1)</script>', 152);
     expect(page).not.toContain("<script>alert(1)");
+  });
+});
+
+describe("nameScale", () => {
+  it("keeps a short name at full size", () => {
+    expect(nameScale("Karol G")).toBe(1);
+    expect(nameScale("Los Fabulosos Cadillacs")).toBe(1);
+  });
+
+  it("shrinks a long name in step with its length, so it takes about as many lines as a short one", () => {
+    expect(nameScale("Karol G - Viajando Por El Mundo Tropitour")).toBeCloseTo(24 / 41);
+  });
+
+  it("never shrinks a name below 55%", () => {
+    expect(nameScale("A".repeat(200))).toBe(0.55);
+  });
+
+  it("counts trimmed characters, so stray spaces do not shrink a name", () => {
+    expect(nameScale(`   ${"A".repeat(24)}   `)).toBe(1);
   });
 });

@@ -12,7 +12,7 @@ import type { ShowDetail } from "../../events/domain/show";
 import { imageSource, spokenDate } from "../../home/application/show-labels";
 import { domainOf } from "../../home/application/ticket-target";
 import { heading } from "../../home/ui/a11y";
-import { buttonWhen, dateMode, hasVenueToExplore, isWideBanner, mapEmbedUrl, spotifyEmbedUrl, ticketPlan, updatedAgo, venueMapQuery } from "../application/show-page";
+import { buttonWhen, dateMode, hasVenueToExplore, isWideBanner, mapEmbedUrl, nameScale, spotifyEmbedUrl, ticketPlan, updatedAgo, venueMapQuery } from "../application/show-page";
 import { DateList } from "./DateList";
 import { DateTiles } from "./DateTiles";
 import { MoreAtVenue } from "./MoreAtVenue";
@@ -28,7 +28,8 @@ import { ticketOffer } from "./ticket-offer";
 import { TicketActions } from "./TicketActions";
 import { VenueMap } from "./VenueMap";
 
-type Props = { show: ShowDetail; apiBase: string };
+/** `detailPending`: `show` is the copy a list loaded, without the venue's location yet. */
+type Props = { show: ShowDetail; apiBase: string; detailPending?: boolean };
 
 /** Beside the info the poster reaches at least the bottom of the info column ("Más en" included), and grows past the cap only to do so. */
 const posterBesideInfo = (infoHeight: number) => ({ minHeight: infoHeight, maxHeight: Math.max(POSTER_MAX_HEIGHT_TWO_COLUMNS, infoHeight) });
@@ -37,7 +38,7 @@ const posterBesideInfo = (infoHeight: number) => ({ minHeight: infoHeight, maxHe
  * The show page (design: .impeccable/surfaces/show-detail.md). Dates are picked here only when each has
  * its own ticket page; when they share one (most ticketers) they are listed and the date is picked there.
  */
-export function ShowPage({ show, apiBase }: Props) {
+export function ShowPage({ show, apiBase, detailPending = false }: Props) {
   const strings = useShowStrings();
   const lang = useLang();
   const { width } = useWindowSize();
@@ -93,7 +94,7 @@ export function ShowPage({ show, apiBase }: Props) {
           )}
           <View style={[styles.info, oneColumn && styles.infoOneColumn]} onLayout={(event) => setInfoHeight(event.nativeEvent.layout.height)}>
             <View style={styles.titleRow}>
-              <Text style={[styles.name, nameSizing(width)]} {...heading(1)}>
+              <Text style={[styles.name, nameSizing(width, nameScale(show.name))]} {...heading(1)}>
                 {show.name}
               </Text>
               <ShareButton
@@ -155,7 +156,7 @@ export function ShowPage({ show, apiBase }: Props) {
                 <Text style={styles.h2} {...heading(2)}>
                   {strings.whereTitle}
                 </Text>
-                <VenueMap url={mapEmbedUrl(mapQuery, lang)} label={strings.mapOf(show.venue)} />
+                <VenueMap url={detailPending ? null : mapEmbedUrl(mapQuery, lang)} label={strings.mapOf(show.venue)} />
               </View>
             ) : null}
             {oneColumn || !hasVenueToExplore(show.venue) ? null : <MoreAtVenue show={show} apiBase={apiBase} fillWidth />}
