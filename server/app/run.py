@@ -3,15 +3,17 @@
     python -m app.run                   # all sources
     python -m app.run --only colon,venti
 
-A source that fails is reported and skipped; the others still run. Events already stored are
-updated, not duplicated. Upcoming events that a site stops listing (a cancelled show) are hidden after
-a run of that site that went fine, never deleted: listed again, they come back. The first time a
+Sources are scraped at the same time, each with its own pauses (they are different sites). A
+source that fails is reported and skipped; the others still run. Events already stored are updated,
+not duplicated. Upcoming events that a site stops listing (a cancelled show) are hidden after a run of
+that site that went fine, never deleted: listed again, they come back. The first time a
 source is read, its shows were already on sale: they are stored as seen before we started watching,
 so they do not flood "just announced".
 """
 
 import argparse
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Callable, Collection, Mapping
@@ -72,6 +74,29 @@ class Report:
 SEEN_BEFORE_WATCHING = datetime(2000, 1, 1, tzinfo=timezone.utc)
 
 
+def _scrape_all(
+    scrapers: Mapping[str, Callable[[], list[Event]]], log: Callable[[str], None]
+) -> dict[str, list[Event] | Exception]:
+    """Every source at once, one thread each: they are different sites, so each keeps its own pause
+    between requests and none is asked for more. The run takes as long as the slowest source."""
+    if not scrapers:
+        return {}
+
+    def one(name: str, scrape: Callable[[], list[Event]]) -> list[Event] | Exception:
+        log(f"[{name}] scraping...")
+        try:
+            found = scrape()
+        except Exception as error:  # one broken site must not stop the rest
+            log(f"[{name}] failed: {type(error).__name__}: {error}")
+            return error
+        log(f"[{name}] {len(found)} events")
+        return found
+
+    with ThreadPoolExecutor(max_workers=len(scrapers)) as pool:
+        futures = {name: pool.submit(one, name, scrape) for name, scrape in scrapers.items()}
+        return {name: future.result() for name, future in futures.items()}
+
+
 def run(
     scrapers: dict[str, Callable[[], list[Event]]],
     enrich: Callable[[list[Event]], list[Event]],
@@ -90,19 +115,15 @@ def run(
     run wrote are among `listed`, since a row another source kept can carry this source's links."""
     check_sources(only, scrapers)
     report = Report()
+    chosen = {name: scrape for name, scrape in scrapers.items() if not only or name in only}
+    results = _scrape_all(chosen, log)
     scraped: dict[str, Event] = {}
-    for name, scrape in scrapers.items():
-        if only and name not in only:
-            continue
-        log(f"[{name}] scraping...")
-        try:
-            found = scrape()
-        except Exception as error:  # one broken site must not stop the rest
-            report.errors[name] = f"{type(error).__name__}: {error}"
-            log(f"[{name}] failed: {report.errors[name]}")
+    for name in chosen:  # in the order given, whatever finished first: the later source wins a shared id
+        found = results[name]
+        if isinstance(found, Exception):
+            report.errors[name] = f"{type(found).__name__}: {found}"
             continue
         report.counts[name] = len(found)
-        log(f"[{name}] {len(found)} events")
         stored = (known or {}).get(name, 0)
         if stored and len(found) < stored * PARTIAL_RATIO:
             report.warnings[name] = (

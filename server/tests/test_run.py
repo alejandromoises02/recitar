@@ -1,3 +1,4 @@
+import threading
 from datetime import datetime, timezone
 
 import pytest
@@ -72,6 +73,38 @@ def test_the_same_event_from_two_sources_is_saved_once():
     rec = Recorder()
     run({"a": lambda: [event("x-1", "old")], "b": lambda: [event("x-1", "new")]}, rec.enrich, rec.save)
     assert [(e.id, e.title) for e in rec.saved] == [("x-1", "new!")]
+
+
+def test_sources_are_scraped_at_the_same_time():
+    # Each source waits for the other: run one after the other, the first would time out.
+    both = threading.Barrier(2, timeout=5)
+
+    def waits(id_: str):
+        def scrape():
+            both.wait()
+            return [event(id_)]
+        return scrape
+
+    report = run({"a": waits("a-1"), "b": waits("b-1")}, Recorder().enrich, Recorder().save)
+    assert report.errors == {}
+    assert report.counts == {"a": 1, "b": 1}
+
+
+def test_the_later_source_still_wins_when_it_finishes_first():
+    rec = Recorder()
+    b_done = threading.Event()
+
+    def slow_a():
+        assert b_done.wait(timeout=5)
+        return [event("x-1", "from a")]
+
+    def fast_b():
+        b_done.set()
+        return [event("x-1", "from b")]
+
+    report = run({"a": slow_a, "b": fast_b}, rec.enrich, rec.save)
+    assert report.errors == {}
+    assert [(e.id, e.title) for e in rec.saved] == [("x-1", "from b!")]
 
 
 def many(prefix: str, count: int) -> list[Event]:

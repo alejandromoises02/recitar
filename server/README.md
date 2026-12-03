@@ -45,9 +45,10 @@ python -m app.run                    # scrape every source, choose images, store
 python -m app.run --only colon,venti # only some sources (colon, livepass, venti, movistar, ticketek, tuentrada, allaccess, enigma, coolco, articket, pulso, granrivadavia, palermogroove, cartmedia, latrastienda)
 ```
 
-It applies the migrations first. A source that fails is reported and skipped; the others still
-run. If a source returns less than 70% of the upcoming events already stored for it, the run
-prints a `WARNING` (Movistar Arena has been seen loading only part of its listing): run it again.
+It applies the migrations first. Sources are scraped at the same time (each site keeps its own pause
+between requests), so a run takes about as long as the slowest one, Venti. A source that fails is
+reported and skipped; the others still run. If a source returns less than 70% of the upcoming events
+already stored for it, the run prints a `WARNING` (Movistar Arena has been seen loading only part of its listing): run it again.
 After a source runs with no error and no warning, its upcoming events it no longer lists (a cancelled
 show, as Greeicy's at TuEntrada on 2026-11-24) are marked `unlisted_at` and leave every listing and
 show page; the run prints how many per source. They are never deleted: when the source lists one
