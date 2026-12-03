@@ -101,7 +101,7 @@ def test_only_the_chosen_sources_are_copied(tmp_path):
     movistar = event("movistar-a-20261120T2100")
     (kept,), _ = run([movistar], lambda r: calls.append(r) or ok(r), tmp_path)
     assert calls == [] and kept == movistar
-    assert set(COPY_SOURCES) == {"colon", "livepass", "venti", "cartmedia"}
+    assert set(COPY_SOURCES) == {"colon", "livepass", "venti", "cartmedia", "latrastienda"}
 
 
 def test_c_art_media_flyers_are_copied_so_users_never_load_them_from_the_venue(tmp_path):

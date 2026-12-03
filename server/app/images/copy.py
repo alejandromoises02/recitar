@@ -16,7 +16,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from app.domain.event import Event
 
 # Sources whose images we copy. Movistar Arena's terms forbid it, so it has its own plan.
-COPY_SOURCES = ("colon", "livepass", "venti", "cartmedia")
+COPY_SOURCES = ("colon", "livepass", "venti", "cartmedia", "latrastienda")
 MAX_DOWNLOAD_BYTES = 8 * 1024 * 1024
 MAX_WIDTH = 800
 MEDIA_PREFIX = "/media/"
