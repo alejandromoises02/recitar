@@ -25,9 +25,8 @@ from app.images.copy import IMAGES_DIR, LocalImageStore
 from app.images.wikimedia import MissingContactError, user_agent
 from app.pipeline import add_artists, enrich_images
 from app.scrapers import (
-    allaccess, articket, cartmedia, colon, coolco, enigma, granrivadavia, latrastienda, livepass, movistar, palermogroove,
-    pulso, ticketek,
-    tuentrada, venti,
+    allaccess, arenasur, articket, cartmedia, colon, coolco, enigma, granrivadavia, latrastienda, livepass, movistar,
+    palermogroove, pulso, ticketek, tuentrada, venti,
 )
 from app.scrapers.venues import canonical_venue
 
@@ -47,6 +46,7 @@ SCRAPERS: dict[str, Callable[[], list[Event]]] = {
     "palermogroove": palermogroove.scrape,
     "cartmedia": cartmedia.scrape,
     "latrastienda": latrastienda.scrape,
+    "arenasur": arenasur.scrape,
 }
 PARTIAL_RATIO = 0.7  # fewer events than this share of what is stored raises a warning
 
