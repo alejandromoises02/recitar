@@ -15,7 +15,7 @@ services:
       - key: PYTHON_VERSION
         value: 3.12.7
       - key: APP_ENV
-        value: test
+        value: dev
       - key: DATABASE_URL
         sync: false
       - key: DATABASE_URL_POOLED
@@ -24,4 +24,11 @@ services:
         sync: false
       # Wikimedia asks for a contact; the build needs it to rebuild the licensed photos.
       - key: SCRAPER_CONTACT_EMAIL
+        sync: false
+      # Analytics: the PostHog project key (phc_...) and its region. Events carry environment=dev
+      # (APP_ENV above): the demo is the dev stage, built from the dev branch on the dev database.
+      # Without the key nothing is sent.
+      - key: POSTHOG_API_KEY
+        sync: false
+      - key: POSTHOG_HOST
         sync: false

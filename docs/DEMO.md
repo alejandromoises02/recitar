@@ -50,9 +50,24 @@ In Render, set `CORS_ORIGINS` to the Pages address (`https://<project>.pages.dev
 slash) and save; Render restarts the service. Without it the browser blocks every call and the
 home stays empty.
 
+## 4. Analytics (PostHog)
+
+The demo is the `dev` stage (built from the `dev` branch, on the Neon `dev` database), so it reports to
+PostHog tagged `environment` = `dev` (`APP_ENV` in `render.yaml`). A local server without `APP_ENV` also
+reports `dev`: leave `POSTHOG_API_KEY` out of `server/.env` to keep local browsing out of those numbers.
+
+1. In Render, open `recitar-api-demo` > Environment and add:
+   - `POSTHOG_API_KEY`: the project key (`phc_...`), the same as `POSTHOG_API_KEY` in `server/.env`.
+   - `POSTHOG_HOST`: only if the project is in the EU region, `https://eu.i.posthog.com` (it defaults to the US one).
+2. Save; Render restarts the service.
+3. Open the demo, browse a show and click "Entradas". In PostHog > Activity, the events `visit started`,
+   `show opened` and `ticket link clicked` arrive with `environment` = `dev`. PostHog answers OK to any key,
+   so seeing the events there is the only proof the key works.
+4. Dashboard: filter it on `environment` = `dev` (`docs/ANALYTICS.md`, step 7).
+
 ## Known limits
 
 - Requests reach the API through Render's proxy, so the per-IP limit (api20) sees one address for
   everyone. Fine for a demo; production sets `--forwarded-allow-ips` (dep01 point 10).
-- No analytics: `POSTHOG_API_KEY` is not set, so nothing is sent.
+- Analytics only once `POSTHOG_API_KEY` is set (see "4. Analytics"); until then nothing is sent.
 - No admin endpoints: `ADMIN_TOKEN` is not set, so they reject every call.

@@ -36,7 +36,8 @@ redirect, which has no session, so each click has its own random id: count click
 
 Every event carries `environment` (`dev`, `test`, `prod`), taken from `APP_ENV` on the server (`dev` when unset; any other
 value is reported as `unknown`). The Free plan has one project, so the three stages share it and are told apart by that
-property. Set `APP_ENV` to `test` on the test deployment and `prod` on the main one.
+property. The free demo on Render is the `dev` stage (`APP_ENV=dev` in `render.yaml`); set `APP_ENV` to `test` on the
+test deployment and `prod` on the main one.
 
 ## Server settings (`server/.env`)
 
